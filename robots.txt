@@ -1,6 +1,4 @@
-# robots.txt untuk RK AIRCOND SERVICE (Kota Bharu, Kelantan)
-# Nota: Tukar domain di bawah kepada domain sebenar anda selepas website live.
 User-agent: *
 Allow: /
 
-Sitemap: https://rkaircondservice.com/sitemap.xml
+Sitemap: https://servisaircondrk-dev.github.io/sitemap.xml

@@ -3,6 +3,7 @@ import {
   COVERAGE_AREAS,
   FAQS,
   FEATURED_FOUR,
+  GALLERY_CATEGORIES,
   PREMISE_TYPES,
   PRICING_ITEMS,
   QUICK_OFFERINGS,
@@ -10,6 +11,7 @@ import {
   SERVICES,
   TESTIMONIALS,
   WHY_CHOOSE_US,
+  WORK_GALLERY,
 } from './data.js';
 import {
   buildBookingMessage,
@@ -186,21 +188,54 @@ function applyHeroContent() {
   if (sub && hero.subline) sub.textContent = hero.subline;
 }
 
-function openPromoLightbox(promo) {
+let activeLightboxItems = [];
+let activeLightboxIndex = 0;
+
+function showLightboxItem(index) {
   const modal = document.getElementById('promoLightbox');
   const img = document.getElementById('lightboxImg');
   const title = document.getElementById('lightboxTitle');
   const sub = document.getElementById('lightboxSub');
   const waBtn = document.getElementById('lightboxWaBtn');
-  if (!modal || !img || !promo) return;
+  const prevBtn = document.getElementById('lightboxPrevBtn');
+  const nextBtn = document.getElementById('lightboxNextBtn');
+  if (!modal || !img || !activeLightboxItems.length) return;
 
-  img.src = isSafeImageUrl(promo.imageUrl) ? promo.imageUrl : './assets/promo-kereta.svg';
-  img.alt = promo.title || 'Poster Promosi';
-  if (title) title.textContent = promo.title || '';
-  if (sub) sub.textContent = [promo.priceTag, promo.validUntil].filter(Boolean).join(' · ');
-  if (waBtn) waBtn.href = buildWhatsappUrl(promo.whatsappText || `Salam RK Aircond Service, saya nak tanya mengenai promosi: ${promo.title}`);
+  activeLightboxIndex =
+    (index + activeLightboxItems.length) % activeLightboxItems.length;
+  const item = activeLightboxItems[activeLightboxIndex];
+
+  img.src = isSafeImageUrl(item.imageUrl) ? item.imageUrl : './assets/promo-kereta.svg';
+  img.alt = item.title || 'Paparan Gambar';
+  if (title) title.textContent = item.title || '';
+  if (sub) sub.textContent = item.subText || '';
+  if (waBtn) {
+    waBtn.href = buildWhatsappUrl(item.whatsappText);
+    waBtn.textContent = item.ctaLabel || 'TANYA DI WHATSAPP';
+  }
+
+  const showNav = activeLightboxItems.length > 1;
+  if (prevBtn) prevBtn.hidden = !showNav;
+  if (nextBtn) nextBtn.hidden = !showNav;
+
   modal.hidden = false;
   document.body.style.overflow = 'hidden';
+}
+
+function openPromoLightbox(promo) {
+  if (!promo) return;
+  activeLightboxItems = [
+    {
+      imageUrl: promo.imageUrl,
+      title: promo.title || '',
+      subText: [promo.priceTag, promo.validUntil].filter(Boolean).join(' · '),
+      whatsappText:
+        promo.whatsappText ||
+        `Salam RK Aircond Service, saya nak tanya mengenai promosi: ${promo.title}`,
+      ctaLabel: 'TEBUS DI WHATSAPP',
+    },
+  ];
+  showLightboxItem(0);
 }
 
 function closePromoLightbox() {
@@ -212,11 +247,98 @@ function closePromoLightbox() {
 
 function setupPromoLightbox() {
   document.getElementById('closeLightboxBtn')?.addEventListener('click', closePromoLightbox);
+  document.getElementById('lightboxPrevBtn')?.addEventListener('click', () => {
+    showLightboxItem(activeLightboxIndex - 1);
+  });
+  document.getElementById('lightboxNextBtn')?.addEventListener('click', () => {
+    showLightboxItem(activeLightboxIndex + 1);
+  });
   document.querySelectorAll('[data-close-lightbox]').forEach((el) => {
     el.addEventListener('click', closePromoLightbox);
   });
   document.addEventListener('keydown', (e) => {
+    const modal = document.getElementById('promoLightbox');
+    if (!modal || modal.hidden) return;
     if (e.key === 'Escape') closePromoLightbox();
+    if (e.key === 'ArrowLeft' && activeLightboxItems.length > 1) {
+      showLightboxItem(activeLightboxIndex - 1);
+    }
+    if (e.key === 'ArrowRight' && activeLightboxItems.length > 1) {
+      showLightboxItem(activeLightboxIndex + 1);
+    }
+  });
+}
+
+let activeGalleryCategory = 'semua';
+
+function renderGalleryTabs() {
+  const container = document.getElementById('galleryTabs');
+  if (!container) return;
+
+  container.innerHTML = GALLERY_CATEGORIES.map((cat) => {
+    const count =
+      cat.id === 'semua'
+        ? WORK_GALLERY.length
+        : WORK_GALLERY.filter((g) => g.category === cat.id).length;
+    return `
+      <button
+        type="button"
+        class="tab-chip ${cat.id === activeGalleryCategory ? 'active' : ''}"
+        data-gallery-cat="${escapeHtml(cat.id)}"
+        aria-pressed="${cat.id === activeGalleryCategory ? 'true' : 'false'}"
+      >
+        ${escapeHtml(cat.label)}<span class="tab-count">${count}</span>
+      </button>
+    `;
+  }).join('');
+
+  container.querySelectorAll('[data-gallery-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeGalleryCategory = btn.dataset.galleryCat || 'semua';
+      renderGalleryTabs();
+      renderGallery();
+    });
+  });
+}
+
+function renderGallery() {
+  const grid = document.getElementById('galleryGrid');
+  if (!grid) return;
+
+  const items =
+    activeGalleryCategory === 'semua'
+      ? WORK_GALLERY
+      : WORK_GALLERY.filter((g) => g.category === activeGalleryCategory);
+
+  grid.innerHTML = items
+    .map(
+      (item, idx) => `
+        <button type="button" class="gallery-card" data-gallery-idx="${idx}" aria-label="Besarkan gambar ${escapeHtml(item.title)}">
+          <div class="gallery-media">
+            <img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.title)}" class="gallery-img" loading="lazy" decoding="async" />
+            <span class="gallery-cat-badge cat-${escapeHtml(item.category)}">${escapeHtml(item.categoryLabel)}</span>
+          </div>
+          <div class="gallery-body">
+            <strong>${escapeHtml(item.title)}</strong>
+            <span>${escapeHtml(item.caption)}</span>
+          </div>
+        </button>
+      `
+    )
+    .join('');
+
+  grid.querySelectorAll('[data-gallery-idx]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number.parseInt(btn.dataset.galleryIdx || '0', 10);
+      activeLightboxItems = items.map((g) => ({
+        imageUrl: g.imageUrl,
+        title: g.title,
+        subText: `${g.categoryLabel} · ${g.caption}`,
+        whatsappText: `Salam RK Aircond Service, saya nak tanya mengenai servis: ${g.title} (${g.categoryLabel}).`,
+        ctaLabel: 'TANYA SERVIS INI DI WHATSAPP',
+      }));
+      showLightboxItem(idx);
+    });
   });
 }
 
@@ -756,6 +878,8 @@ async function init() {
   renderWhyChooseUs();
   renderServiceTabs();
   renderServices();
+  renderGalleryTabs();
+  renderGallery();
   renderPricing();
   renderCoverage();
   renderTestimonials();

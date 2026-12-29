@@ -2396,3 +2396,195 @@ textarea {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* =========================================================
+   GALERI HASIL KERJA SEBENAR (14 FOTO BENGKEL)
+   ========================================================= */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.gallery-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  overflow: hidden;
+  text-align: left;
+  cursor: zoom-in;
+  box-shadow: var(--shadow-xs);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gallery-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--blue);
+  box-shadow: 0 14px 28px rgba(0, 132, 255, 0.16);
+}
+
+.gallery-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #071630;
+}
+
+.gallery-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.gallery-card:hover .gallery-img {
+  transform: scale(1.05);
+}
+
+.gallery-cat-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--white);
+  background: rgba(5, 13, 28, 0.82);
+  border: 1px solid rgba(56, 214, 255, 0.45);
+}
+
+.gallery-cat-badge.cat-aircond-kereta {
+  background: rgba(0, 107, 224, 0.9);
+  border-color: rgba(186, 238, 255, 0.55);
+}
+
+.gallery-cat-badge.cat-aksesori {
+  background: rgba(225, 29, 46, 0.9);
+  border-color: rgba(255, 200, 204, 0.55);
+}
+
+.gallery-cat-badge.cat-automotif {
+  background: rgba(10, 30, 63, 0.92);
+  border-color: rgba(56, 214, 255, 0.5);
+}
+
+.gallery-body {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.gallery-body strong {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  color: var(--navy);
+  line-height: 1.3;
+}
+
+.gallery-body span {
+  font-size: 0.77rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.tab-count {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  background: rgba(0, 132, 255, 0.12);
+  font-size: 0.68rem;
+  font-family: var(--font-mono);
+}
+
+.tab-chip.active .tab-count {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* Lightbox Prev / Next Navigation Buttons */
+.lightbox-nav {
+  position: absolute;
+  top: 42%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(56, 214, 255, 0.55);
+  background: rgba(5, 13, 28, 0.82);
+  color: var(--white);
+  font-size: 1.7rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.16s ease, transform 0.16s ease;
+}
+
+.lightbox-nav[hidden] {
+  display: none;
+}
+
+.lightbox-nav:hover {
+  background: var(--blue);
+  transform: translateY(-50%) scale(1.06);
+}
+
+.lightbox-nav.prev {
+  left: 12px;
+}
+
+.lightbox-nav.next {
+  right: 12px;
+}
+
+@media (max-width: 1060px) {
+  .gallery-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .gallery-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .gallery-body {
+    padding: 10px 10px 12px;
+  }
+
+  .gallery-body strong {
+    font-size: 0.78rem;
+  }
+
+  .gallery-body span {
+    display: none;
+  }
+
+  .gallery-cat-badge {
+    font-size: 0.56rem;
+    padding: 3px 7px;
+    top: 6px;
+    left: 6px;
+  }
+
+  .lightbox-nav {
+    width: 36px;
+    height: 36px;
+    font-size: 1.4rem;
+  }
+}
