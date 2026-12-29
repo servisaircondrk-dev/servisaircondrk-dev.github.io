@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Poster Promosi Servis Aircond Kereta R134a RK Aircond Service">
+  <defs>
+    <linearGradient id="pkBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050d1c" />
+      <stop offset="55%" stop-color="#0b2856" />
+      <stop offset="100%" stop-color="#06152e" />
+    </linearGradient>
+    <linearGradient id="pkBlue" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0084ff" />
+      <stop offset="100%" stop-color="#00d2ff" />
+    </linearGradient>
+    <linearGradient id="pkRed" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e11d2e" />
+      <stop offset="100%" stop-color="#b91c1c" />
+    </linearGradient>
+    <radialGradient id="pkGlow" cx="78%" cy="35%" r="48%">
+      <stop offset="0%" stop-color="#00bfff" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#00bfff" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#pkBg)" />
+  <rect width="800" height="500" fill="url(#pkGlow)" />
+
+  <!-- Diagonal accent stripes -->
+  <polygon points="540,0 800,0 800,500 410,500" fill="#0d356e" opacity="0.46" />
+  <polygon points="528,0 544,0 414,500 398,500" fill="url(#pkBlue)" opacity="0.9" />
+  <polygon points="544,0 552,0 422,500 414,500" fill="url(#pkRed)" opacity="0.9" />
+
+  <!-- Top accent bar -->
+  <rect x="0" y="0" width="800" height="8" fill="url(#pkBlue)" />
+
+  <!-- Brand badge -->
+  <rect x="44" y="38" width="220" height="34" rx="17" fill="rgba(0,132,255,0.2)" stroke="#38d6ff" stroke-width="1.5" />
+  <text x="154" y="60" text-anchor="middle" fill="#a8ebff" font-family="Montserrat, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.5">RK AIRCOND SERVICE</text>
+
+  <!-- Promo ribbon -->
+  <rect x="44" y="96" width="192" height="32" rx="6" fill="url(#pkRed)" />
+  <text x="140" y="117" text-anchor="middle" fill="#ffffff" font-family="Montserrat, Arial, sans-serif" font-size="13" font-weight="800" letter-spacing="1.4">PROMOSI KERETA</text>
+
+  <!-- Main headline -->
+  <text x="44" y="182" fill="#ffffff" font-family="Montserrat, Arial, sans-serif" font-size="44" font-weight="800" letter-spacing="-0.5">SERVIS AIRCOND</text>
+  <text x="44" y="232" fill="#38d6ff" font-family="Montserrat, Arial, sans-serif" font-size="44" font-weight="800" letter-spacing="-0.5">KERETA · R134a</text>
+
+  <!-- Feature bullets -->
+  <g fill="#dbeeff" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="17" font-weight="600">
+    <circle cx="56" cy="274" r="5" fill="#38d6ff" />
+    <text x="72" y="280">Ujian Tekanan &amp; Semakan Kebocoran</text>
+    <circle cx="56" cy="308" r="5" fill="#38d6ff" />
+    <text x="72" y="314">Top-Up Gas R134a &amp; Minyak Kompressor</text>
+    <circle cx="56" cy="342" r="5" fill="#38d6ff" />
+    <text x="72" y="348">Flushing &amp; Cuci Cooling Coil / Blower</text>
+  </g>
+
+  <!-- Price pill -->
+  <rect x="44" y="382" width="272" height="68" rx="16" fill="url(#pkBlue)" />
+  <text x="68" y="408" fill="#e0f7ff" font-family="Montserrat, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.2">HARGA BERMULA</text>
+  <text x="68" y="438" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="30" font-weight="800">RM50 / kereta</text>
+
+  <!-- Graphic R134a Tank & Gauge Icon on Right -->
+  <g transform="translate(565 110)">
+    <!-- Frost ring -->
+    <circle cx="95" cy="145" r="112" fill="rgba(0,191,255,0.12)" stroke="#38d6ff" stroke-width="2" stroke-dasharray="10 8" />
+    <!-- Sky-blue R134a Cylinder -->
+    <rect x="44" y="96" width="102" height="164" rx="26" fill="#56c7f2" stroke="#e0f7ff" stroke-width="3" />
+    <rect x="74" y="66" width="42" height="34" rx="8" fill="#0e3a67" stroke="#bae6fd" stroke-width="2" />
+    <rect x="64" y="54" width="62" height="14" rx="7" fill="#cbd5e1" />
+    <rect x="52" y="150" width="86" height="44" rx="8" fill="#0a1e3f" />
+    <text x="95" y="179" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="22" font-weight="800">R134a</text>
+    <!-- Mini snowflake -->
+    <g transform="translate(95 224)" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round">
+      <line x1="0" y1="-10" x2="0" y2="10" />
+      <line x1="-8.6" y1="-5" x2="8.6" y2="5" />
+      <line x1="-8.6" y1="5" x2="8.6" y2="-5" />
+    </g>
+    <!-- Dual Pressure Gauges badge -->
+    <circle cx="164" cy="76" r="24" fill="#0084ff" stroke="#ffffff" stroke-width="3" />
+    <circle cx="164" cy="76" r="15" fill="#ffffff" />
+    <line x1="164" y1="76" x2="173" y2="68" stroke="#0a1e3f" stroke-width="2.5" stroke-linecap="round" />
+    <circle cx="204" cy="96" r="22" fill="#e11d2e" stroke="#ffffff" stroke-width="3" />
+    <circle cx="204" cy="96" r="13" fill="#ffffff" />
+    <line x1="204" y1="96" x2="212" y2="89" stroke="#0a1e3f" stroke-width="2.5" stroke-linecap="round" />
+  </g>
+
+  <!-- Footer line -->
+  <text x="348" y="424" fill="#cbe8ff" font-family="Montserrat, Arial, sans-serif" font-size="14" font-weight="700">Kota Bharu, Kelantan</text>
+  <text x="348" y="446" fill="#38d6ff" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700">WA: 011-25600322</text>
+</svg>
