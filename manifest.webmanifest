@@ -1,0 +1,19 @@
+{
+  "name": "RK AIRCOND SERVICE — Kota Bharu",
+  "short_name": "RK Aircond",
+  "description": "Servis aircond kereta, aircond rumah & pejabat, servis repair automotif, aksesori kereta dan baiki mesin basuh di Kota Bharu, Kelantan.",
+  "lang": "ms-MY",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050d1c",
+  "theme_color": "#061226",
+  "icons": [
+    {
+      "src": "./assets/rk-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

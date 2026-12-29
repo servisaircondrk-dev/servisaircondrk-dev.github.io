@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#050d1c" />
+  <title>Panel Owner — RK AIRCOND SERVICE</title>
+  <link rel="icon" type="image/jpeg" href="./assets/rk-logo.jpg?v=11" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Montserrat:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/admin.css?v=11" />
+</head>
+<body>
+  <!-- PIN Lock Screen -->
+  <div id="pinGate" class="pin-gate">
+    <div class="pin-card">
+      <img src="./assets/rk-logo.jpg?v=11" alt="Logo RK Aircond Service" class="pin-logo" />
+      <span class="pin-kicker">PANEL PENGURUSAN OWNER</span>
+      <h1>RK AIRCOND SERVICE</h1>
+      <p>Masukkan PIN Owner untuk mengemas kini <strong>Poster Promosi</strong>, <strong>Info Pengguna</strong>, <strong>Jam &amp; Waktu Operasi</strong> serta tajuk utama website.</p>
+      <form id="pinForm" class="pin-form">
+        <input
+          type="password"
+          id="pinInput"
+          inputmode="numeric"
+          placeholder="Masukkan PIN (lalai: 2560)"
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="btn btn-primary btn-block">MASUK PANEL OWNER</button>
+      </form>
+      <p id="pinError" class="pin-error" hidden>PIN tidak tepat. Sila cuba lagi.</p>
+      <a href="./index.html" class="back-link">← Kembali ke Laman Utama</a>
+      <p class="pin-hint">Tip: Anda boleh menukar PIN lalai (<code>2560</code>) di tab <strong>Jam &amp; Operasi</strong> selepas masuk.</p>
+    </div>
+  </div>
+
+  <!-- Admin Workspace -->
+  <div id="adminApp" class="admin-app" hidden>
+    <header class="admin-header">
+      <div class="container admin-header-inner">
+        <div class="admin-brand">
+          <img src="./assets/rk-logo.jpg?v=11" alt="Logo RK Aircond Service" class="admin-logo" />
+          <div>
+            <strong>PANEL OWNER</strong>
+            <span id="adminClock" class="admin-clock">Memuatkan masa...</span>
+          </div>
+        </div>
+        <div class="admin-header-actions">
+          <a href="./index.html" class="btn btn-outline btn-sm">Lihat Website</a>
+          <button type="button" id="logoutBtn" class="btn btn-ghost btn-sm">Kunci</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container admin-main">
+      <!-- Status Bar -->
+      <div id="saveModeNotice" class="mode-notice">
+        <strong>Mod Simpanan:</strong> Menyemak sambungan pelayan...
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="admin-tabs" role="tablist" aria-label="Kategori tetapan">
+        <button type="button" class="admin-tab active" data-tab="promos" role="tab" aria-selected="true">
+          1. Poster Promosi
+        </button>
+        <button type="button" class="admin-tab" data-tab="info" role="tab" aria-selected="false">
+          2. Info Pengguna
+        </button>
+        <button type="button" class="admin-tab" data-tab="settings" role="tab" aria-selected="false">
+          3. Jam, Operasi &amp; Hero
+        </button>
+      </div>
+
+      <!-- TAB 1: POSTER PROMOSI -->
+      <section id="tab-promos" class="admin-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Ruangan Poster Promosi</h2>
+            <p>Muat naik gambar poster baharu dari telefon/komputer atau tampal pautan imej. Anda boleh tambah, susun semula, sembunyi atau padam bila-bila masa.</p>
+          </div>
+          <button type="button" id="addPromoBtn" class="btn btn-primary btn-sm">+ Tambah Poster Baharu</button>
+        </div>
+        <div id="promoEditorList" class="editor-list"></div>
+      </section>
+
+      <!-- TAB 2: INFO PENGGUNA -->
+      <section id="tab-info" class="admin-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <h2>Ruangan Info Pengguna</h2>
+            <p>Kemaskini pengumuman utama (contoh: promosi cuti, jadual slot, info bengkel) dan kad-kad info pelanggan.</p>
+          </div>
+          <label class="toggle-row">
+            <input type="checkbox" id="infoEnabled" checked />
+            <span>Papar ruangan ini di website</span>
+          </label>
+        </div>
+
+        <div class="editor-card">
+          <h3>Pengumuman Utama</h3>
+          <div class="form-grid">
+            <label class="field">
+              <span>Label Kecil</span>
+              <input type="text" id="infoBadge" placeholder="INFO PENGGUNA" />
+            </label>
+            <label class="field">
+              <span>Tarikh Kemas Kini</span>
+              <input type="text" id="infoUpdatedLabel" placeholder="Dikemas kini: 29 Dis 2026" />
+            </label>
+            <label class="field">
+              <span>Tajuk (Tebal / Biru)</span>
+              <input type="text" id="infoHeadingBold" placeholder="INFO" />
+            </label>
+            <label class="field">
+              <span>Tajuk (Nipis / Navy)</span>
+              <input type="text" id="infoHeadingLight" placeholder="PENGGUNA" />
+            </label>
+            <label class="field field-full">
+              <span>Tajuk Pengumuman</span>
+              <input type="text" id="infoAnnouncementTitle" placeholder="Contoh: Slot Servis Harian Dibuka!" />
+            </label>
+            <label class="field field-full">
+              <span>Isi Pengumuman</span>
+              <textarea id="infoAnnouncementBody" rows="3" placeholder="Tulis makluman untuk pelanggan di sini..."></textarea>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel-subhead">
+          <h3>Kad Info Ringkas</h3>
+          <button type="button" id="addInfoCardBtn" class="btn btn-outline btn-sm">+ Tambah Kad Info</button>
+        </div>
+        <div id="infoCardsEditorList" class="editor-list"></div>
+      </section>
+
+      <!-- TAB 3: JAM, OPERASI & HERO -->
+      <section id="tab-settings" class="admin-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <h2>Jam, Tarikh, Waktu Operasi &amp; Tajuk Hero</h2>
+            <p>Kawal paparan jam semasa, tukar status bengkel (contoh: tutup cuti khas), sunting tajuk utama dan tetapan keselamatan Owner.</p>
+          </div>
+        </div>
+
+        <div class="editor-card">
+          <h3>Jam &amp; Status Waktu Operasi</h3>
+          <div class="form-grid">
+            <label class="toggle-row field-full">
+              <input type="checkbox" id="clockEnabled" checked />
+              <span>Papar jalur Jam &amp; Tarikh Malaysia di bahagian atas website</span>
+            </label>
+            <label class="toggle-row field-full">
+              <input type="checkbox" id="clockShowSeconds" checked />
+              <span>Papar saat pada jam langsung</span>
+            </label>
+            <label class="field">
+              <span>Mod Status Bengkel</span>
+              <select id="operatingMode">
+                <option value="auto">Automatik ikut jam buka / tutup</option>
+                <option value="force_open">Paksa BUKA Sekarang</option>
+                <option value="force_closed">Paksa TUTUP (Cuti Khas / Sementara)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Teks Waktu Operasi</span>
+              <input type="text" id="hoursDisplay" placeholder="9.00 pagi – 6.00 petang" />
+            </label>
+            <label class="field">
+              <span>Jam Buka (0–23)</span>
+              <input type="number" id="openHour" min="0" max="23" />
+            </label>
+            <label class="field">
+              <span>Jam Tutup (0–23)</span>
+              <input type="number" id="closeHour" min="1" max="24" />
+            </label>
+            <label class="field field-full">
+              <span>Nota Khas Status (Pilihan — papar pada bar jam)</span>
+              <input type="text" id="customNote" placeholder="Contoh: Cuti Raya / Tutup separuh hari esok, WhatsApp tetap aktif" />
+            </label>
+          </div>
+        </div>
+
+        <div class="editor-card">
+          <h3>Tajuk Banner Utama (Hero)</h3>
+          <div class="form-grid">
+            <label class="field">
+              <span>Baris 1 (Nipis)</span>
+              <input type="text" id="heroLine1" />
+            </label>
+            <label class="field">
+              <span>Baris 2 (Tebal)</span>
+              <input type="text" id="heroLine2" />
+            </label>
+            <label class="field">
+              <span>Baris 3 (Nipis)</span>
+              <input type="text" id="heroLine3" />
+            </label>
+            <label class="field field-full">
+              <span>Subtajuk / Ringkasan Servis</span>
+              <input type="text" id="heroSubline" />
+            </label>
+          </div>
+        </div>
+
+        <div class="editor-card">
+          <h3>Keselamatan &amp; Fail Data Live</h3>
+          <div class="form-grid">
+            <label class="field">
+              <span>PIN Owner (4–8 digit)</span>
+              <input type="text" id="ownerPin" maxlength="8" inputmode="numeric" />
+            </label>
+            <label class="field">
+              <span>URL JSON Cloud (Pilihan — HTTPS)</span>
+              <input type="url" id="remoteJsonUrl" placeholder="Biarkan kosong jika guna content.json tempatan" />
+            </label>
+          </div>
+          <p class="field-tip">Jika anda menggunakan Cloudflare Pages, selepas simpan perubahan klik <strong>Muat Turun content.json</strong> dan gantikan fail <code>content.json</code> dalam folder website anda untuk kemas kini kepada semua pelanggan.</p>
+        </div>
+      </section>
+
+      <!-- Action Footer Bar -->
+      <div class="admin-action-bar">
+        <div class="action-group-left">
+          <button type="button" id="saveAllBtn" class="btn btn-primary">Simpan &amp; Terbitkan</button>
+          <button type="button" id="downloadJsonBtn" class="btn btn-outline">Muat Turun content.json</button>
+          <label class="btn btn-ghost file-btn">
+            Import content.json
+            <input type="file" id="importJsonInput" accept="application/json,.json" hidden />
+          </label>
+        </div>
+        <div class="action-group-right">
+          <button type="button" id="resetPreviewBtn" class="btn btn-danger-outline btn-sm">Reset Pratonton</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/admin.js?v=11"></script>
+</body>
+</html>
