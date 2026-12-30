@@ -12,8 +12,9 @@
     "mode": "auto",
     "openHour": 9,
     "closeHour": 19,
-    "hoursDisplay": "9.00 pagi – 7.00 petang",
-    "customNote": "jumaat cuti"
+    "closedDays": [5],
+    "hoursDisplay": "9.00 pagi – 7.00 petang (Jumaat Cuti)",
+    "customNote": ""
   },
   "hero": {
     "line1": "AIRCOND & AUTOMOTIF",
@@ -32,8 +33,8 @@
     "cards": [
       {
         "tag": "Waktu Operasi",
-        "title": "9.00 Pagi – 6.00 Petang",
-        "text": "Sedia menerima tempahan WhatsApp setiap hari. Respon pantas untuk kes kecemasan aircond tak sejuk atau bocor."
+        "title": "9.00 Pagi – 7.00 Petang",
+        "text": "Beroperasi Sabtu hingga Khamis (Jumaat cuti). Sedia menerima tempahan WhatsApp setiap hari."
       },
       {
         "tag": "Lokasi Bengkel",
@@ -47,5 +48,28 @@
       }
     ]
   },
-  "promos": []
+  "promos": [
+    {
+      "id": "promo-kereta",
+      "active": true,
+      "badge": "PROMOSI KERETA",
+      "title": "Servis Aircond Kereta & Top-Up R134a",
+      "subtitle": "Pemeriksaan tekanan, semakan kebocoran, flushing & minyak kompressor supaya kabin kembali sejuk.",
+      "priceTag": "Bermula RM50",
+      "validUntil": "Sah sepanjang bulan ini",
+      "imageUrl": "./assets/promo-kereta.svg",
+      "whatsappText": "Salam RK Aircond Service, saya nak tebus PROMOSI Servis Aircond Kereta (R134a) bermula RM50."
+    },
+    {
+      "id": "promo-rumah",
+      "active": true,
+      "badge": "PROMOSI RUMAH",
+      "title": "Pakej Chemical Wash Aircond Rumah",
+      "subtitle": "Cuci dalaman coil & blower, flush saluran paip air supaya angin lebih laju, bersih dan jimat elektrik.",
+      "priceTag": "RM90 – RM150 / unit",
+      "validUntil": "Tempahan slot terhad harian",
+      "imageUrl": "./assets/promo-rumah.svg",
+      "whatsappText": "Salam RK Aircond Service, saya nak tebus PROMOSI Chemical Wash Aircond Rumah (RM90 – RM150)."
+    }
+  ]
 }
