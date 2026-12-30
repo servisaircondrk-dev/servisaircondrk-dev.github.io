@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "updatedAt": "2026-12-29",
+  "version": 4,
+  "updatedAt": "2026-12-30",
   "ownerPin": "2560",
   "remoteJsonUrl": "",
   "clock": {
@@ -50,7 +50,7 @@
   "promos": [
     {
       "id": "promo-kereta",
-      "active": true,
+      "active": false,
       "badge": "PROMOSI KERETA",
       "title": "Servis Aircond Kereta & Top-Up R134a",
       "subtitle": "Pemeriksaan tekanan, semakan kebocoran, flushing & minyak kompressor supaya kabin kembali sejuk.",
@@ -61,7 +61,7 @@
     },
     {
       "id": "promo-rumah",
-      "active": true,
+      "active": false,
       "badge": "PROMOSI RUMAH",
       "title": "Pakej Chemical Wash Aircond Rumah",
       "subtitle": "Cuci dalaman coil & blower, flush saluran paip air supaya angin lebih laju, bersih dan jimat elektrik.",
