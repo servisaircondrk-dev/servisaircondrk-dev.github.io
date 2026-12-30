@@ -275,6 +275,32 @@ export function mergeCmsContent(baseContent, overrideContent) {
   };
 }
 
+export function encodeUtf8ToBase64(text) {
+  const bytes = new TextEncoder().encode(String(text ?? ''));
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
+export function normalizeGithubRepo(input) {
+  let raw = String(input || '').trim();
+  if (!raw) return null;
+  raw = raw
+    .replace(/^https?:\/\/(www\.)?github\.com\//i, '')
+    .replace(/\.git$/i, '')
+    .replace(/^\/+|\/+$/g, '');
+  const parts = raw.split('/').filter(Boolean);
+  if (parts.length !== 2) return null;
+  const [owner, repo] = parts;
+  if (!/^[a-zA-Z0-9._-]+$/.test(owner) || !/^[a-zA-Z0-9._-]+$/.test(repo)) {
+    return null;
+  }
+  return { owner, repo, fullName: `${owner}/${repo}` };
+}
+
 export async function loadLiveContent() {
   let content = mergeCmsContent(DEFAULT_CONTENT, {});
   let hasLocalPreview = false;
@@ -314,8 +340,15 @@ export async function loadLiveContent() {
       const rawOverride = localStorage.getItem(CMS_STORAGE_KEY);
       if (rawOverride) {
         const parsed = JSON.parse(rawOverride);
-        content = mergeCmsContent(content, parsed);
-        hasLocalPreview = true;
+        const liveVersion = Number(content.version || 0);
+        const localVersion = Number(parsed?.version || 0);
+        if (localVersion > 0 && liveVersion >= localVersion) {
+          localStorage.removeItem(CMS_STORAGE_KEY);
+          hasLocalPreview = false;
+        } else {
+          content = mergeCmsContent(content, parsed);
+          hasLocalPreview = true;
+        }
       }
     }
   } catch {

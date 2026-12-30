@@ -1,16 +1,271 @@
 import {
   CMS_STORAGE_KEY,
   DEFAULT_CONTENT,
+  encodeUtf8ToBase64,
   formatMalaysiaDateTime,
   isSafeImageUrl,
   mergeCmsContent,
-} from './cms.js?v=13';
+  normalizeGithubRepo,
+} from './cms.js?v=14';
 
 const SESSION_KEY = 'rk_admin_unlocked_v1';
+const GITHUB_CFG_KEY = 'rk_admin_github_cfg_v1';
+const DEFAULT_GITHUB_CFG = {
+  repo: 'servisaircondrk-dev/servisaircondrk-dev.github.io',
+  branch: 'main',
+  token: '',
+};
 
 let state = mergeCmsContent(DEFAULT_CONTENT, {});
 let canSaveToLocalServer = false;
 let toastTimer = null;
+
+function loadGithubCfg() {
+  try {
+    const raw = localStorage.getItem(GITHUB_CFG_KEY);
+    if (!raw) return { ...DEFAULT_GITHUB_CFG };
+    const parsed = JSON.parse(raw);
+    return {
+      repo: String(parsed?.repo || DEFAULT_GITHUB_CFG.repo).trim(),
+      branch: String(parsed?.branch || DEFAULT_GITHUB_CFG.branch).trim() || 'main',
+      token: String(parsed?.token || '').trim(),
+    };
+  } catch {
+    return { ...DEFAULT_GITHUB_CFG };
+  }
+}
+
+function saveGithubCfg(cfg) {
+  localStorage.setItem(
+    GITHUB_CFG_KEY,
+    JSON.stringify({
+      repo: String(cfg?.repo || DEFAULT_GITHUB_CFG.repo).trim(),
+      branch: String(cfg?.branch || DEFAULT_GITHUB_CFG.branch).trim() || 'main',
+      token: String(cfg?.token || '').trim(),
+    })
+  );
+}
+
+function escapeHtml(val) {
+  return String(val ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function showPublishResult(kind, title, message, actionsHtml = '') {
+  const box = document.getElementById('publishResultBox');
+  if (!box) return;
+  box.className = `publish-result-box is-${kind}`;
+  box.innerHTML = `
+    <strong>${escapeHtml(title)}</strong>
+    <div>${message}</div>
+    ${actionsHtml ? `<div class="publish-result-actions">${actionsHtml}</div>` : ''}
+  `;
+  box.hidden = false;
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  box.querySelector('[data-action="download-json"]')?.addEventListener('click', downloadContentJson);
+  box.querySelector('[data-action="open-github-tab"]')?.addEventListener('click', () => {
+    switchToTab('settings');
+    const tokenEl = document.getElementById('githubToken');
+    tokenEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    tokenEl?.focus();
+  });
+}
+
+function switchToTab(target) {
+  const tabs = document.querySelectorAll('.admin-tab');
+  const panels = document.querySelectorAll('.admin-panel');
+  tabs.forEach((t) => {
+    const active = t.dataset.tab === target;
+    t.classList.toggle('active', active);
+    t.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  panels.forEach((p) => {
+    p.hidden = p.id !== `tab-${target}`;
+  });
+}
+
+async function publishToGitHub(payload, cfg) {
+  const parsedRepo = normalizeGithubRepo(cfg.repo);
+  if (!parsedRepo) {
+    throw new Error('Nama repo GitHub tidak sah. Gunakan format owner/repo (cth: servisaircondrk-dev/servisaircondrk-dev.github.io).');
+  }
+  const branch = String(cfg.branch || 'main').trim() || 'main';
+  const token = String(cfg.token || '').trim();
+  if (!token) {
+    throw new Error('Token GitHub belum diisi.');
+  }
+
+  const baseUrl = `https://api.github.com/repos/${parsedRepo.owner}/${parsedRepo.repo}/contents/content.json`;
+  const headers = {
+    Accept: 'application/vnd.github+json',
+    Authorization: `Bearer ${token}`,
+  };
+
+  let sha;
+  const getRes = await fetch(`${baseUrl}?ref=${encodeURIComponent(branch)}`, { headers, cache: 'no-store' });
+  if (getRes.ok) {
+    const existing = await getRes.json();
+    sha = existing?.sha;
+  } else if (getRes.status === 401) {
+    throw new Error('Token GitHub tidak sah atau telah tamat tempoh (HTTP 401). Sila jana token baharu.');
+  } else if (getRes.status === 403) {
+    throw new Error('Akses ditolak (HTTP 403). Pastikan token mempunyai kebenaran "Contents: Read and write" untuk repo ini.');
+  } else if (getRes.status !== 404) {
+    throw new Error(`Gagal menyemak content.json di GitHub (HTTP ${getRes.status}).`);
+  }
+
+  const body = {
+    message: 'Kemas kini content.json daripada Panel Owner',
+    content: encodeUtf8ToBase64(payload),
+    branch,
+    ...(sha ? { sha } : {}),
+  };
+
+  const putRes = await fetch(baseUrl, {
+    method: 'PUT',
+    headers: {
+      ...headers,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (putRes.status === 401) {
+    throw new Error('Token GitHub tidak sah atau telah tamat tempoh (HTTP 401).');
+  }
+  if (putRes.status === 403) {
+    throw new Error('Token tiada kebenaran menulis ke repo ini (HTTP 403). Pastikan "Contents: Read and write".');
+  }
+  if (!putRes.ok) {
+    let detail = '';
+    try {
+      const errJson = await putRes.json();
+      if (errJson?.message) detail = ` — ${errJson.message}`;
+    } catch {
+      // Abaikan ralat parse JSON
+    }
+    throw new Error(`Gagal menerbitkan ke GitHub (HTTP ${putRes.status})${detail}`);
+  }
+
+  const result = await putRes.json();
+  return {
+    commitUrl: result?.commit?.html_url || `https://github.com/${parsedRepo.fullName}`,
+    sha: result?.content?.sha || '',
+  };
+}
+
+function refreshSaveModeNotice() {
+  const notice = document.getElementById('saveModeNotice');
+  const badge = document.getElementById('githubStatusBadge');
+  const cfg = loadGithubCfg();
+  const hasToken = Boolean(cfg.token);
+  const parsedRepo = normalizeGithubRepo(cfg.repo);
+
+  if (badge) {
+    if (hasToken && parsedRepo) {
+      badge.classList.add('connected');
+      badge.textContent = `Disambungkan ke ${parsedRepo.fullName} (${cfg.branch}) — auto-terbit 1-klik aktif!`;
+    } else {
+      badge.classList.remove('connected');
+      badge.textContent = 'Belum disambungkan — guna muat turun manual content.json';
+    }
+  }
+
+  if (!notice) return;
+  notice.classList.remove('live-local');
+  if (canSaveToLocalServer) {
+    notice.classList.add('live-local');
+    notice.innerHTML =
+      '<strong>Pelayan Tempatan Aktif:</strong> Tekan <strong>Simpan &amp; Terbitkan</strong> untuk menulis perubahan terus ke fail <code>content.json</code> — terus nampak pada website!';
+  } else if (hasToken && parsedRepo) {
+    notice.classList.add('live-local');
+    notice.innerHTML =
+      `<strong>Mod 1-Klik Live GitHub Aktif:</strong> Tekan <strong>Simpan &amp; Terbitkan</strong> untuk kemas kini terus website live bagi semua pelanggan dalam 30–60 saat!`;
+  } else {
+    notice.innerHTML =
+      '<strong>Mod GitHub Pages (Belum Sambung Auto-Terbit):</strong> Perubahan tidak akan live selagi belum sampai ke GitHub. Pilih <strong>(1)</strong> aktifkan Token 1-Klik di Tab <strong>3. Jam, Operasi &amp; Terbit Live</strong>, ATAU <strong>(2)</strong> klik <strong>Muat Turun content.json</strong> &amp; upload ke repo GitHub.';
+  }
+}
+
+async function testGithubConnection() {
+  const repoEl = document.getElementById('githubRepo');
+  const branchEl = document.getElementById('githubBranch');
+  const tokenEl = document.getElementById('githubToken');
+  const btn = document.getElementById('saveGithubBtn');
+
+  const repoInput = (repoEl?.value || '').trim();
+  const branch = (branchEl?.value || 'main').trim() || 'main';
+  const token = (tokenEl?.value || '').trim();
+  const parsedRepo = normalizeGithubRepo(repoInput);
+
+  if (!parsedRepo) {
+    showToast('Format repo tidak sah. Contoh: servisaircondrk-dev/servisaircondrk-dev.github.io');
+    return;
+  }
+  if (!token) {
+    showToast('Sila tampal GitHub Fine-Grained Token dahulu.');
+    tokenEl?.focus();
+    return;
+  }
+
+  const origLabel = btn?.textContent || 'Simpan & Uji Sambungan GitHub';
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Menguji sambungan...';
+  }
+
+  try {
+    const res = await fetch(`https://api.github.com/repos/${parsedRepo.owner}/${parsedRepo.repo}`, {
+      headers: {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${token}`,
+      },
+      cache: 'no-store',
+    });
+
+    if (res.status === 401) {
+      throw new Error('Token GitHub tidak sah atau telah tamat tempoh (HTTP 401).');
+    }
+    if (res.status === 404) {
+      throw new Error(`Repo ${parsedRepo.fullName} tidak dijumpai atau token tiada akses.`);
+    }
+    if (!res.ok) {
+      throw new Error(`Sambungan GitHub gagal (HTTP ${res.status}).`);
+    }
+
+    const repoData = await res.json();
+    if (repoData?.permissions && repoData.permissions.push === false) {
+      throw new Error('Token boleh membaca sahaja. Sila aktifkan "Contents: Read and write".');
+    }
+
+    saveGithubCfg({ repo: parsedRepo.fullName, branch, token });
+    if (repoEl) repoEl.value = parsedRepo.fullName;
+    refreshSaveModeNotice();
+    showToast(`Berjaya disambungkan ke ${parsedRepo.fullName}!`);
+    showPublishResult(
+      'success',
+      'Sambungan GitHub Aktif!',
+      `Mulai sekarang, setiap kali anda tekan <strong>Simpan &amp; Terbitkan</strong>, perubahan akan terus diterbitkan ke <code>${escapeHtml(parsedRepo.fullName)}</code> (branch <code>${escapeHtml(branch)}</code>).`
+    );
+  } catch (err) {
+    showToast(err.message || 'Gagal menyambung ke GitHub.');
+    showPublishResult(
+      'error',
+      'Sambungan GitHub Gagal',
+      escapeHtml(err.message || 'Sila semak nama repo dan token anda.')
+    );
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = origLabel;
+    }
+  }
+}
 
 function escapeAttr(val) {
   return String(val ?? '')
@@ -38,7 +293,7 @@ function compressImageToDataUrl(file) {
       const img = new Image();
       img.onerror = () => reject(new Error('Format gambar tidak disokong.'));
       img.onload = () => {
-        const maxWidth = 1000;
+        const maxWidth = 900;
         const scale = img.width > maxWidth ? maxWidth / img.width : 1;
         const targetW = Math.round(img.width * scale);
         const targetH = Math.round(img.height * scale);
@@ -51,7 +306,7 @@ function compressImageToDataUrl(file) {
         ctx.fillRect(0, 0, targetW, targetH);
         ctx.drawImage(img, 0, 0, targetW, targetH);
 
-        resolve(canvas.toDataURL('image/jpeg', 0.82));
+        resolve(canvas.toDataURL('image/jpeg', 0.78));
       };
       img.src = String(reader.result);
     };
@@ -60,16 +315,12 @@ function compressImageToDataUrl(file) {
 }
 
 async function detectLocalServer() {
-  const notice = document.getElementById('saveModeNotice');
   const isLocalHost =
     location.hostname === '127.0.0.1' || location.hostname === 'localhost';
 
   if (!isLocalHost) {
     canSaveToLocalServer = false;
-    if (notice) {
-      notice.innerHTML =
-        '<strong>Mod Online (Cloudflare Pages / Static):</strong> Tekan <strong>Simpan &amp; Terbitkan</strong> untuk pratonton segera, kemudian tekan <strong>Muat Turun content.json</strong> dan gantikan fail <code>content.json</code> pada hosting anda.';
-    }
+    refreshSaveModeNotice();
     return;
   }
 
@@ -80,16 +331,7 @@ async function detectLocalServer() {
     canSaveToLocalServer = false;
   }
 
-  if (notice) {
-    if (canSaveToLocalServer) {
-      notice.classList.add('live-local');
-      notice.innerHTML =
-        '<strong>Pelayan Tempatan Aktif:</strong> Tekan <strong>Simpan &amp; Terbitkan</strong> untuk menulis perubahan terus ke fail <code>content.json</code> — terus nampak pada website!';
-    } else {
-      notice.innerHTML =
-        '<strong>Mod Pratonton Pelayar:</strong> Perubahan disimpan dalam pelayar ini. Gunakan <strong>Muat Turun content.json</strong> untuk simpan ke folder website.';
-    }
-  }
+  refreshSaveModeNotice();
 }
 
 async function loadInitialContent() {
@@ -145,6 +387,14 @@ function populateSettingsAndInfoFields() {
 
   document.getElementById('ownerPin').value = state.ownerPin || '2560';
   document.getElementById('remoteJsonUrl').value = state.remoteJsonUrl || '';
+
+  const ghCfg = loadGithubCfg();
+  const repoEl = document.getElementById('githubRepo');
+  const branchEl = document.getElementById('githubBranch');
+  const tokenEl = document.getElementById('githubToken');
+  if (repoEl) repoEl.value = ghCfg.repo;
+  if (branchEl) branchEl.value = ghCfg.branch;
+  if (tokenEl) tokenEl.value = ghCfg.token;
 }
 
 function collectStaticFieldsIntoState() {
@@ -358,6 +608,7 @@ function renderInfoCardsEditors() {
 
 async function saveAllChanges() {
   collectStaticFieldsIntoState();
+  state.version = (Number(state.version) || 1) + 1;
   const payload = JSON.stringify(state, null, 2);
 
   try {
@@ -376,14 +627,68 @@ async function saveAllChanges() {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       localStorage.removeItem(CMS_STORAGE_KEY);
       showToast('Berjaya disimpan terus ke content.json!');
+      showPublishResult(
+        'success',
+        'Berjaya Disimpan ke Fail Tempatan!',
+        'Fail <code>content.json</code> telah dikemas kini terus. Muat semula laman utama untuk melihat perubahan.',
+        '<a href="./index.html" class="btn btn-primary btn-sm">Lihat Website Sekarang</a>'
+      );
       return;
     } catch (err) {
       showToast(`Simpan ke pelayan gagal (${err.message}). Disimpan sebagai pratonton.`);
+      showPublishResult(
+        'error',
+        'Simpan ke Pelayan Tempatan Gagal',
+        `Ralat: ${escapeHtml(err.message)}. Perubahan disimpan sementara dalam pelayar ini.`,
+        '<button type="button" class="btn btn-outline btn-sm" data-action="download-json">Muat Turun content.json</button>'
+      );
       return;
     }
   }
 
-  showToast('Disimpan sebagai pratonton! Muat turun content.json untuk upload live.');
+  const ghCfg = loadGithubCfg();
+  if (ghCfg.token && normalizeGithubRepo(ghCfg.repo)) {
+    const saveBtn = document.getElementById('saveAllBtn');
+    const origLabel = saveBtn?.textContent || 'Simpan & Terbitkan';
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Sedang menerbitkan ke GitHub...';
+    }
+    try {
+      const { commitUrl } = await publishToGitHub(payload, ghCfg);
+      showToast('Berjaya diterbitkan ke GitHub! Live dalam 30–60 saat.');
+      showPublishResult(
+        'success',
+        'Berjaya Diterbitkan ke GitHub!',
+        `Perubahan (versi <strong>${escapeHtml(state.version)}</strong>) sudah masuk ke GitHub dan akan <strong>live untuk semua pelanggan dalam ~30–60 saat</strong>. <a href="${escapeHtml(commitUrl)}" target="_blank" rel="noopener noreferrer" class="inline-link">Lihat commit</a>`,
+        '<a href="./index.html" class="btn btn-primary btn-sm">Lihat Website Sekarang</a>'
+      );
+    } catch (err) {
+      showToast(err.message || 'Gagal menerbitkan ke GitHub.');
+      showPublishResult(
+        'error',
+        'Gagal Menerbitkan ke GitHub',
+        `${escapeHtml(err.message || 'Ralat tidak diketahui.')}<br />Anda masih boleh muat turun <code>content.json</code> secara manual di bawah.`,
+        '<button type="button" class="btn btn-outline btn-sm" data-action="download-json">Muat Turun content.json</button><button type="button" class="btn btn-ghost btn-sm" data-action="open-github-tab">Semak Token GitHub</button>'
+      );
+    } finally {
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = origLabel;
+      }
+    }
+    return;
+  }
+
+  showToast('Pratonton disimpan di pelayar ini sahaja — belum live!');
+  showPublishResult(
+    'warning',
+    'Pratonton Disimpan di Pelayar Ini Sahaja (Belum Live!)',
+    'Kerana website berada di GitHub Pages statik dan Token 1-Klik belum disambungkan, pelanggan lain belum nampak perubahan ini. Pilih salah satu cara di bawah untuk jadikan ia live:',
+    `<button type="button" class="btn btn-primary btn-sm" data-action="download-json">1. Muat Turun content.json</button>
+     <a href="https://github.com/servisaircondrk-dev/servisaircondrk-dev.github.io/upload/main" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">2. Upload ke GitHub</a>
+     <button type="button" class="btn btn-ghost btn-sm" data-action="open-github-tab">Aktifkan 1-Klik GitHub (Sekali Sahaja)</button>`
+  );
 }
 
 function downloadContentJson() {
@@ -402,19 +707,9 @@ function downloadContentJson() {
 
 function setupTabs() {
   const tabs = document.querySelectorAll('.admin-tab');
-  const panels = document.querySelectorAll('.admin-panel');
-
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
-      const target = tab.dataset.tab;
-      tabs.forEach((t) => {
-        const active = t === tab;
-        t.classList.toggle('active', active);
-        t.setAttribute('aria-selected', active ? 'true' : 'false');
-      });
-      panels.forEach((p) => {
-        p.hidden = p.id !== `tab-${target}`;
-      });
+      switchToTab(tab.dataset.tab);
     });
   });
 }
@@ -496,6 +791,14 @@ async function initAdmin() {
 
   document.getElementById('saveAllBtn')?.addEventListener('click', saveAllChanges);
   document.getElementById('downloadJsonBtn')?.addEventListener('click', downloadContentJson);
+  document.getElementById('saveGithubBtn')?.addEventListener('click', testGithubConnection);
+  document.getElementById('clearGithubBtn')?.addEventListener('click', () => {
+    localStorage.removeItem(GITHUB_CFG_KEY);
+    const tokenEl = document.getElementById('githubToken');
+    if (tokenEl) tokenEl.value = '';
+    refreshSaveModeNotice();
+    showToast('Token GitHub dipadam daripada pelayar ini.');
+  });
 
   document.getElementById('importJsonInput')?.addEventListener('change', async (e) => {
     const file = e.target.files?.[0];

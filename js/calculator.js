@@ -5,7 +5,7 @@
  * - Status waktu operasi langsung zon masa Asia/Kuala_Lumpur
  */
 
-import { BUSINESS, PRICING_ITEMS } from './data.js?v=13';
+import { BUSINESS, PRICING_ITEMS } from './data.js?v=14';
 
 function clampQuantity(rawQty) {
   const parsed = Number.parseInt(rawQty, 10);

@@ -12,19 +12,19 @@ import {
   TESTIMONIALS,
   WHY_CHOOSE_US,
   WORK_GALLERY,
-} from './data.js?v=13';
+} from './data.js?v=14';
 import {
   buildBookingMessage,
   buildWhatsappUrl,
   calculateEstimate,
-} from './calculator.js?v=13';
+} from './calculator.js?v=14';
 import {
   DEFAULT_CONTENT,
   formatMalaysiaDateTime,
   isSafeImageUrl,
   loadLiveContent,
   resolveOperatingStatus,
-} from './cms.js?v=13';
+} from './cms.js?v=14';
 
 let activeContent = DEFAULT_CONTENT;
 let clockInterval = null;

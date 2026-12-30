@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Montserrat:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/admin.css?v=13" />
+  <link rel="stylesheet" href="./css/admin.css?v=14" />
 </head>
 <body>
   <!-- PIN Lock Screen -->
@@ -70,7 +70,7 @@
           2. Info Pengguna
         </button>
         <button type="button" class="admin-tab" data-tab="settings" role="tab" aria-selected="false">
-          3. Jam, Operasi &amp; Hero
+          3. Jam, Operasi &amp; Terbit Live
         </button>
       </div>
 
@@ -205,6 +205,35 @@
           </div>
         </div>
 
+        <div class="editor-card" id="githubPublishCard">
+          <h3>Terbit Live 1-Klik ke GitHub Pages</h3>
+          <div id="githubStatusBadge" class="gh-status-badge">Belum disambungkan — guna muat turun manual content.json</div>
+          <div class="form-grid">
+            <label class="field">
+              <span>Repo GitHub (owner/repo)</span>
+              <input type="text" id="githubRepo" value="servisaircondrk-dev/servisaircondrk-dev.github.io" placeholder="servisaircondrk-dev/servisaircondrk-dev.github.io" />
+            </label>
+            <label class="field">
+              <span>Branch</span>
+              <input type="text" id="githubBranch" value="main" placeholder="main" />
+            </label>
+            <label class="field field-full">
+              <span>GitHub Fine-Grained Token (simpan dalam pelayar ini sahaja)</span>
+              <input type="password" id="githubToken" autocomplete="off" placeholder="Tampal GitHub Fine-Grained Token (ghp_... / github_pat_...)" />
+            </label>
+          </div>
+          <div class="gh-btn-row">
+            <button type="button" id="saveGithubBtn" class="btn btn-primary btn-sm">Simpan &amp; Uji Sambungan GitHub</button>
+            <button type="button" id="clearGithubBtn" class="btn btn-danger-outline btn-sm">Padam Token</button>
+          </div>
+          <p class="field-tip">
+            <strong>Cara aktifkan sekali sahaja:</strong><br />
+            1. Buka <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer" class="inline-link">GitHub Fine-Grained Token</a> → pilih <strong>Only select repositories</strong> → <code>servisaircondrk-dev.github.io</code>.<br />
+            2. Di bawah <strong>Repository permissions</strong> → tetapkan <strong>Contents: Read and write</strong> → tekan <strong>Generate token</strong>.<br />
+            3. Tampal token di atas dan tekan <strong>Simpan &amp; Uji Sambungan GitHub</strong>. Token disimpan dalam pelayar anda sahaja (tidak pernah dimuat naik ke GitHub).
+          </p>
+        </div>
+
         <div class="editor-card">
           <h3>Keselamatan &amp; Fail Data Live</h3>
           <div class="form-grid">
@@ -217,9 +246,12 @@
               <input type="url" id="remoteJsonUrl" placeholder="Biarkan kosong jika guna content.json tempatan" />
             </label>
           </div>
-          <p class="field-tip">Jika anda menggunakan Cloudflare Pages, selepas simpan perubahan klik <strong>Muat Turun content.json</strong> dan gantikan fail <code>content.json</code> dalam folder website anda untuk kemas kini kepada semua pelanggan.</p>
+          <p class="field-tip">Jika anda menggunakan GitHub Pages tanpa token 1-klik, selepas simpan perubahan klik <strong>Muat Turun content.json</strong> dan gantikan fail <code>content.json</code> dalam repo GitHub anda untuk kemas kini kepada semua pelanggan.</p>
         </div>
       </section>
+
+      <!-- Publish Result Status Box -->
+      <div id="publishResultBox" class="publish-result-box" hidden></div>
 
       <!-- Action Footer Bar -->
       <div class="admin-action-bar">
@@ -240,6 +272,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./js/admin.js?v=13"></script>
+  <script type="module" src="./js/admin.js?v=14"></script>
 </body>
 </html>
