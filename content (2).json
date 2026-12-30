@@ -1,0 +1,51 @@
+{
+  "version": 6,
+  "updatedAt": "2026-12-30",
+  "ownerPin": "2561",
+  "remoteJsonUrl": "",
+  "clock": {
+    "enabled": true,
+    "showSeconds": true,
+    "label": "Kota Bharu, Kelantan"
+  },
+  "operating": {
+    "mode": "auto",
+    "openHour": 9,
+    "closeHour": 18,
+    "hoursDisplay": "9.00 pagi – 6.00 petang",
+    "customNote": ""
+  },
+  "hero": {
+    "line1": "AIRCOND & AUTOMOTIF",
+    "line2": "KG.BANGGOL",
+    "line3": "BERSAMA KAMI.",
+    "subline": "Aircond Kereta · Aircond Rumah · Repair Automotif · Aksesori Kereta · 011-25600322"
+  },
+  "infoSection": {
+    "enabled": true,
+    "badge": "INFO PENGGUNA",
+    "headingBold": "INFO",
+    "headingLight": "PENGGUNA",
+    "announcementTitle": "Tempahan Slot Servis Harian Dibuka!",
+    "announcementBody": "Juruteknik kami sedia ke lokasi sekitar Kota Bharu & Kelantan dalam tempoh 2–24 jam. Hubungi WhatsApp 011-25600322 untuk pengesahan slot segera.",
+    "updatedLabel": "Dikemas kini: 29 Dis 2026",
+    "cards": [
+      {
+        "tag": "Waktu Operasi",
+        "title": "9.00 Pagi – 6.00 Petang",
+        "text": "Sedia menerima tempahan WhatsApp setiap hari. Respon pantas untuk kes kecemasan aircond tak sejuk atau bocor."
+      },
+      {
+        "tag": "Lokasi Bengkel",
+        "title": "1110 Kg Banggol, Kota Bharu",
+        "text": "Berdaftar rasmi SSM 202503188103 (003751373-X). Boleh walk-in untuk aircond kereta, repair automotif & aksesori kereta."
+      },
+      {
+        "tag": "Jaminan Kerja",
+        "title": "Harga Telus & Waranti",
+        "text": "Pemeriksaan dan anggaran harga diberi terlebih dahulu sebelum kerja dimulakan. Tiada caj tersembunyi."
+      }
+    ]
+  },
+  "promos": []
+}
