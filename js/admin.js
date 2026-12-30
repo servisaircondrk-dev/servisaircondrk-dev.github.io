@@ -4,7 +4,7 @@ import {
   formatMalaysiaDateTime,
   isSafeImageUrl,
   mergeCmsContent,
-} from './cms.js';
+} from './cms.js?v=13';
 
 const SESSION_KEY = 'rk_admin_unlocked_v1';
 

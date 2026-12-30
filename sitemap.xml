@@ -1,9 +1,95 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://servisaircondrk-dev.github.io/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://servisaircondrk-dev.github.io/assets/hero-home-ac.jpg</image:loc>
+      <image:title>Servis Aircond Rumah Kota Bharu — RK AIRCOND SERVICE</image:title>
+      <image:caption>Juruteknik RK AIRCOND SERVICE sedang membuka dan menservis unit aircond rumah di Kota Bharu, Kelantan.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://servisaircondrk-dev.github.io/assets/hero-car-ac.jpg</image:loc>
+      <image:title>Servis Aircond Kereta &amp; Top-Up Gas R134a — RK AIRCOND SERVICE</image:title>
+      <image:caption>Servis aircond kereta dengan gantungan meter tekanan dwi-dial dan tong gas R134a di bengkel RK AIRCOND SERVICE Kota Bharu, Kelantan.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://servisaircondrk-dev.github.io/assets/rk-logo.jpg</image:loc>
+      <image:title>Logo Rasmi RK AIRCOND SERVICE Kota Bharu</image:title>
+      <image:caption>Logo rasmi RK AIRCOND SERVICE (SSM 202503188103 / 003751373-X) di 1110 Kg Banggol, Kota Bharu, Kelantan.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://servisaircondrk-dev.github.io/assets/gallery/kerja-01-gas-r134a-axia.jpg</image:loc>
+      <image:title>Top-Up Gas R134a &amp; Meter Aircond — RK AIRCOND SERVICE</image:title>
+      <image:caption>Semakan tekanan gas dengan meter dwi-dial &amp; pengisian tong R134a di bengkel RK AIRCOND SERVICE Kota Bharu, Kelantan.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://servisaircondrk-dev.github.io/assets/gallery/kerja-02-buka-dashboard-cooling-coil.jpg</image:loc>
+      <image:title>Buka Dashboard &amp; Cooling Coil MPV — RK AIRCOND SERVICE</image:title>
+      <image:caption>Kerja membuka dashboard penuh bagi servis &amp; tukar cooling coil di bengkel RK AIRCOND SERVICE Kota Bharu, Kelantan.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://servisaircondrk-dev.github.io/assets/gallery/kerja-03-dashboard-honda.jpg</image:loc>
+      <image:title>Semakan Panel Meter &amp; Aircond Honda — RK AIRCOND SERVICE</image:title>
+      <image:caption>Pemeriksaan sistem saluran udara &amp; panel kawalan kabin Honda di bengkel RK AIRCOND SERVICE Kota Bharu, Kelantan.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://servisaircondrk-dev.github.io/assets/gallery/kerja-04-servis-honda-city.jpg</image:loc>
+      <image:title>Servis Aircond Honda City — RK AIRCOND SERVICE</image:title>
+      <image:caption>Pemeriksaan ruang enjin &amp; sistem penyejukan Honda City di bengkel RK AIRCOND SERVICE Kota Bharu, Kelantan.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://servisaircondrk-dev.github.io/assets/gallery/kerja-05-siap-ambient-light.jpg</image:loc>
+      <image:title>Hasil Siap Ambient LED &amp; Android Player — RK AIRCOND SERVICE</image:title>
+      <image:caption>Pemasangan siap lampu ambient RGB dashboard &amp; skrin Android di bengkel RK AIRCOND SERVICE Kota Bharu, Kelantan.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://servisaircondrk-dev.github.io/assets/gallery/kerja-06-pasang-ambient-light.jpg</image:loc>
+      <image:title>Pemasangan Lampu Ambient LED RGB — RK AIRCOND SERVICE</image:title>
+      <image:caption>Proses pemasangan jalur lampu LED RGB kemas pada panel dashboard di bengkel RK AIRCOND SERVICE Kota Bharu, Kelantan.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://servisaircondrk-dev.github.io/assets/gallery/kerja-07-pasang-android-player.jpg</image:loc>
+      <image:title>Pemasangan Android Player 10.1&quot; — RK AIRCOND SERVICE</image:title>
+      <image:caption>Pemasangan head unit Android 10.1&quot; menggunakan soket plug-and-play di bengkel RK AIRCOND SERVICE Kota Bharu, Kelantan.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://servisaircondrk-dev.github.io/assets/gallery/kerja-08-soket-audio.jpg</image:loc>
+      <image:title>Pendawaian Soket &amp; Harness Audio — RK AIRCOND SERVICE</image:title>
+      <image:caption>Kerja sambungan soket audio &amp; antena secara kemas dan selamat di bengkel RK AIRCOND SERVICE Kota Bharu, Kelantan.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://servisaircondrk-dev.github.io/assets/gallery/kerja-09-wiring-player.jpg</image:loc>
+      <image:title>Kerja Wiring &amp; Head Unit Kereta — RK AIRCOND SERVICE</image:title>
+      <image:caption>Susunan pendawaian dalaman dashboard &amp; soket kamera undur di bengkel RK AIRCOND SERVICE Kota Bharu, Kelantan.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://servisaircondrk-dev.github.io/assets/gallery/kerja-10-overhaul-enjin.jpg</image:loc>
+      <image:title>Overhaul &amp; Semakan Blok Enjin — RK AIRCOND SERVICE</image:title>
+      <image:caption>Pemeriksaan dalaman piston &amp; blok silinder semasa kerja overhaul di bengkel RK AIRCOND SERVICE Kota Bharu, Kelantan.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://servisaircondrk-dev.github.io/assets/gallery/kerja-11-turun-enjin.jpg</image:loc>
+      <image:title>Turun Enjin &amp; Baik Pulih Menyeluruh — RK AIRCOND SERVICE</image:title>
+      <image:caption>Kerja turun enjin &amp; semakan menyeluruh sistem ruang enjin di bengkel RK AIRCOND SERVICE Kota Bharu, Kelantan.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://servisaircondrk-dev.github.io/assets/gallery/kerja-12-servis-lori.jpg</image:loc>
+      <image:title>Servis &amp; Pemeriksaan Lori Perdagangan — RK AIRCOND SERVICE</image:title>
+      <image:caption>Khidmat pemeriksaan &amp; pembaikan kenderaan berat / lori di bengkel RK AIRCOND SERVICE Kota Bharu, Kelantan.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://servisaircondrk-dev.github.io/assets/gallery/kerja-13-servis-perodua.jpg</image:loc>
+      <image:title>Servis Ruang Enjin Perodua — RK AIRCOND SERVICE</image:title>
+      <image:caption>Pemeriksaan berkala &amp; pembaikan komponen ruang enjin Perodua di bengkel RK AIRCOND SERVICE Kota Bharu, Kelantan.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://servisaircondrk-dev.github.io/assets/gallery/kerja-14-servis-mitsubishi-4x4.jpg</image:loc>
+      <image:title>Servis Kenderaan 4x4 Mitsubishi — RK AIRCOND SERVICE</image:title>
+      <image:caption>Pemeriksaan &amp; penyelenggaraan sistem enjin serta penyejukan 4x4 di bengkel RK AIRCOND SERVICE Kota Bharu, Kelantan.</image:caption>
+    </image:image>
   </url>
 </urlset>
