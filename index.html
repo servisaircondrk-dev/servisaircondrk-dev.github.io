@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Montserrat:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=14" />
+  <link rel="stylesheet" href="./css/styles.css?v=15" />
 
   <script type="application/ld+json">
     {
@@ -99,9 +99,9 @@
           "openingHoursSpecification": [
             {
               "@type": "OpeningHoursSpecification",
-              "dayOfWeek": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+              "dayOfWeek": ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
               "opens": "09:00",
-              "closes": "18:00"
+              "closes": "19:00"
             }
           ],
           "areaServed": [
@@ -461,6 +461,7 @@
         </span>
       </div>
       <div class="clock-status-wrap">
+        <span id="liveHoursSummary" class="clock-hours-pill">9.00 pagi – 7.00 petang · Jumaat Cuti</span>
         <span id="liveOperatingNote" class="clock-note" hidden></span>
         <div class="status-pill status-pill-sm" data-status-pill data-status="open" title="Status waktu operasi">
           <span class="status-dot" aria-hidden="true"></span>
@@ -469,6 +470,45 @@
       </div>
     </div>
   </div>
+  <script>
+    (function () {
+      var days = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+      var months = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
+      function period(h) {
+        if (h === 0) return 'tgh mlm';
+        if (h < 12) return 'pagi';
+        if (h < 14) return 'tgh hari';
+        if (h < 19) return 'petang';
+        return 'malam';
+      }
+      function pad(n) { return n < 10 ? '0' + n : String(n); }
+      function tick() {
+        var my = new Date(Date.now() + 8 * 3600000);
+        var dIdx = my.getUTCDay();
+        var dText = days[dIdx] + ', ' + my.getUTCDate() + ' ' + months[my.getUTCMonth()] + ' ' + my.getUTCFullYear();
+        var h24 = my.getUTCHours();
+        var m = my.getUTCMinutes();
+        var s = my.getUTCSeconds();
+        var h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+        var tText = h12 + ':' + pad(m) + ':' + pad(s) + ' ' + period(h24);
+        var dateEl = document.getElementById('liveDateText');
+        var timeEl = document.getElementById('liveTimeText');
+        if (dateEl) dateEl.textContent = dText;
+        if (timeEl) timeEl.textContent = tText;
+        var isFriday = dIdx === 5;
+        var isOpen = !isFriday && (h24 * 60 + m) >= 9 * 60 && (h24 * 60 + m) < 19 * 60;
+        var label = isFriday ? 'Cuti Hari Jumaat' : (isOpen ? 'Buka Sekarang' : 'Tutup Buat Masa Ini');
+        var pills = document.querySelectorAll('[data-status-pill]');
+        for (var i = 0; i < pills.length; i++) {
+          pills[i].setAttribute('data-status', isOpen ? 'open' : 'closed');
+          var txt = pills[i].querySelector('[data-status-text]');
+          if (txt) txt.textContent = label;
+        }
+      }
+      tick();
+      window.__rkFallbackClockTimer = setInterval(tick, 1000);
+    })();
+  </script>
 
   <!-- Midnight Glass Header -->
   <header class="site-header" id="top">
@@ -1214,7 +1254,7 @@
               </div>
               <div class="info-row">
                 <span class="info-label">Waktu Operasi</span>
-                <strong>9.00 pagi – 6.00 petang</strong>
+                <strong id="contactHoursDisplay">9.00 pagi – 7.00 petang (Sabtu – Khamis · Jumaat Cuti)</strong>
                 <span id="contactStatusDetail" class="status-inline">Menyemak waktu operasi...</span>
               </div>
               <div class="info-row">
@@ -1340,6 +1380,6 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./js/main.js?v=14"></script>
+  <script type="module" src="./js/main.js?v=15"></script>
 </body>
 </html>

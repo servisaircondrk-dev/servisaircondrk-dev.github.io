@@ -12,19 +12,19 @@ import {
   TESTIMONIALS,
   WHY_CHOOSE_US,
   WORK_GALLERY,
-} from './data.js?v=14';
+} from './data.js?v=15';
 import {
   buildBookingMessage,
   buildWhatsappUrl,
   calculateEstimate,
-} from './calculator.js?v=14';
+} from './calculator.js?v=15';
 import {
   DEFAULT_CONTENT,
   formatMalaysiaDateTime,
   isSafeImageUrl,
   loadLiveContent,
   resolveOperatingStatus,
-} from './cms.js?v=14';
+} from './cms.js?v=15';
 
 let activeContent = DEFAULT_CONTENT;
 let clockInterval = null;
@@ -173,6 +173,18 @@ function updateLiveClockAndStatus() {
   if (detailEl) {
     detailEl.textContent = `${status.label} · ${status.detail}`;
     detailEl.dataset.status = stateAttr;
+  }
+
+  const hoursText =
+    String(activeContent.operating?.hoursDisplay || BUSINESS.hoursDisplay).trim() ||
+    BUSINESS.hoursDisplay;
+  const contactHoursEl = document.getElementById('contactHoursDisplay');
+  if (contactHoursEl) {
+    contactHoursEl.textContent = hoursText;
+  }
+  const liveHoursSummaryEl = document.getElementById('liveHoursSummary');
+  if (liveHoursSummaryEl) {
+    liveHoursSummaryEl.textContent = hoursText;
   }
 }
 
@@ -872,29 +884,45 @@ function bindStaticBusinessLinks() {
   });
 }
 
-async function init() {
-  renderFeaturedFour();
-  renderQuickOfferings();
-  renderWhyChooseUs();
-  renderServiceTabs();
-  renderServices();
-  renderGalleryTabs();
-  renderGallery();
-  renderPricing();
-  renderCoverage();
-  renderTestimonials();
-  renderFaqs();
-  populateCalculatorOptions();
-  setupCalculatorEvents();
-  updateCalculator();
-  setupMobileMenu();
-  setupPromoLightbox();
-  bindStaticBusinessLinks();
+function safeRun(label, fn) {
+  try {
+    fn();
+  } catch (err) {
+    console.error(`[RK] Ralat semasa ${label}:`, err);
+  }
+}
 
-  // Muat kandungan lalai dahulu supaya jam & poster segera terpapar
-  renderPromos();
-  renderInfoSection();
-  updateLiveClockAndStatus();
+async function init() {
+  // Hentikan timer fallback inline dan hidupkan jam rasmi serta-merta
+  if (window.__rkFallbackClockTimer) {
+    clearInterval(window.__rkFallbackClockTimer);
+    window.__rkFallbackClockTimer = null;
+  }
+  safeRun('updateLiveClockAndStatus', updateLiveClockAndStatus);
+  if (clockInterval) clearInterval(clockInterval);
+  clockInterval = setInterval(() => safeRun('clockTick', updateLiveClockAndStatus), 1000);
+
+  safeRun('renderFeaturedFour', renderFeaturedFour);
+  safeRun('renderQuickOfferings', renderQuickOfferings);
+  safeRun('renderWhyChooseUs', renderWhyChooseUs);
+  safeRun('renderServiceTabs', renderServiceTabs);
+  safeRun('renderServices', renderServices);
+  safeRun('renderGalleryTabs', renderGalleryTabs);
+  safeRun('renderGallery', renderGallery);
+  safeRun('renderPricing', renderPricing);
+  safeRun('renderCoverage', renderCoverage);
+  safeRun('renderTestimonials', renderTestimonials);
+  safeRun('renderFaqs', renderFaqs);
+  safeRun('populateCalculatorOptions', populateCalculatorOptions);
+  safeRun('setupCalculatorEvents', setupCalculatorEvents);
+  safeRun('updateCalculator', updateCalculator);
+  safeRun('setupMobileMenu', setupMobileMenu);
+  safeRun('setupPromoLightbox', setupPromoLightbox);
+  safeRun('bindStaticBusinessLinks', bindStaticBusinessLinks);
+
+  // Muat kandungan lalai dahulu supaya poster & info segera terpapar
+  safeRun('renderPromos', renderPromos);
+  safeRun('renderInfoSection', renderInfoSection);
 
   // Muat kandungan live daripada content.json / pratonton owner
   const { content, hasLocalPreview } = await loadLiveContent();
@@ -902,13 +930,10 @@ async function init() {
   const previewBanner = document.getElementById('ownerPreviewBanner');
   if (previewBanner) previewBanner.hidden = !hasLocalPreview;
 
-  applyHeroContent();
-  renderPromos();
-  renderInfoSection();
-  updateLiveClockAndStatus();
-
-  if (clockInterval) clearInterval(clockInterval);
-  clockInterval = setInterval(updateLiveClockAndStatus, 1000);
+  safeRun('applyHeroContent', applyHeroContent);
+  safeRun('renderPromos', renderPromos);
+  safeRun('renderInfoSection', renderInfoSection);
+  safeRun('updateLiveClockAndStatus', updateLiveClockAndStatus);
 }
 
 if (document.readyState === 'loading') {

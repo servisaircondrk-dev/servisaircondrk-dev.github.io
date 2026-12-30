@@ -1977,9 +1977,9 @@ textarea {
 
 .live-clock-bar {
   background: linear-gradient(90deg, #040b18 0%, #091d3f 55%, #040b18 100%);
-  color: #dbeeff;
-  border-bottom: 1px solid rgba(56, 214, 255, 0.18);
-  font-size: 0.76rem;
+  color: #f0f8ff;
+  border-bottom: 1px solid rgba(56, 214, 255, 0.28);
+  font-size: 0.82rem;
 }
 
 .live-clock-bar[hidden] {
@@ -1991,7 +1991,7 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 7px 0;
+  padding: 8px 0;
   flex-wrap: wrap;
 }
 
@@ -2006,8 +2006,8 @@ textarea {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-weight: 600;
-  color: #e6f4ff;
+  font-weight: 700;
+  color: #f0f8ff;
 }
 
 .clock-item svg {
@@ -2016,14 +2016,29 @@ textarea {
 }
 
 .clock-sep {
-  opacity: 0.35;
+  opacity: 0.45;
+  color: var(--cyan-light);
 }
 
 .clock-time {
   font-family: var(--font-mono);
   font-weight: 700;
   color: #7ee2ff;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
+  font-size: 0.84rem;
+}
+
+.clock-hours-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(56, 214, 255, 0.14);
+  border: 1px solid rgba(56, 214, 255, 0.36);
+  color: #e0f2fe;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .clock-status-wrap {

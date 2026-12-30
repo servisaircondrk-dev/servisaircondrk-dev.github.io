@@ -34,8 +34,9 @@ export const DEFAULT_CONTENT = {
   operating: {
     mode: 'auto', // 'auto' | 'force_open' | 'force_closed'
     openHour: 9,
-    closeHour: 18,
-    hoursDisplay: '9.00 pagi – 6.00 petang',
+    closeHour: 19,
+    closedDays: [5],
+    hoursDisplay: '9.00 pagi – 7.00 petang (Sabtu – Khamis · Jumaat Cuti)',
     customNote: '',
   },
   hero: {
@@ -56,8 +57,8 @@ export const DEFAULT_CONTENT = {
     cards: [
       {
         tag: 'Waktu Operasi',
-        title: '9.00 Pagi – 6.00 Petang',
-        text: 'Sedia menerima tempahan WhatsApp setiap hari. Respon pantas untuk kes kecemasan aircond tak sejuk atau bocor.',
+        title: '9.00 Pagi – 7.00 Petang',
+        text: 'Beroperasi Sabtu hingga Khamis (Jumaat cuti). Sedia menerima tempahan WhatsApp setiap hari.',
       },
       {
         tag: 'Lokasi Bengkel',
@@ -111,28 +112,48 @@ function getPeriodLabel(hour24) {
 
 export function formatMalaysiaDateTime(date = new Date(), { showSeconds = true } = {}) {
   const safeDate = date instanceof Date && !Number.isNaN(date.getTime()) ? date : new Date();
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Kuala_Lumpur',
-    weekday: 'short',
-    day: 'numeric',
-    month: 'numeric',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  }).formatToParts(safeDate);
+  let dayIdx = 0;
+  let dayNum = 1;
+  let monthIdx = 0;
+  let year = '2026';
+  let hour24 = 0;
+  let minute = '00';
+  let second = '00';
 
-  const pick = (type) => parts.find((p) => p.type === type)?.value || '';
-  const weekdayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-  const dayIdx = weekdayMap[pick('weekday')] ?? 0;
-  const dayNum = Number.parseInt(pick('day'), 10) || 1;
-  const monthIdx = Math.max(0, Math.min(11, (Number.parseInt(pick('month'), 10) || 1) - 1));
-  const year = pick('year') || '2026';
+  try {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Kuala_Lumpur',
+      weekday: 'short',
+      day: 'numeric',
+      month: 'numeric',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    }).formatToParts(safeDate);
 
-  const hour24 = Number.parseInt(pick('hour'), 10) % 24;
-  const minute = pick('minute').padStart(2, '0');
-  const second = pick('second').padStart(2, '0');
+    const pick = (type) => parts.find((p) => p.type === type)?.value || '';
+    const weekdayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    dayIdx = weekdayMap[pick('weekday')] ?? 0;
+    dayNum = Number.parseInt(pick('day'), 10) || 1;
+    monthIdx = Math.max(0, Math.min(11, (Number.parseInt(pick('month'), 10) || 1) - 1));
+    year = pick('year') || '2026';
+
+    hour24 = Number.parseInt(pick('hour'), 10) % 24;
+    minute = pick('minute').padStart(2, '0');
+    second = pick('second').padStart(2, '0');
+  } catch {
+    // Fallback UTC+8 (Malaysia) jika Intl timezone tidak disokong oleh pelayar/WebView
+    const myDate = new Date(safeDate.getTime() + 8 * 3600000);
+    dayIdx = myDate.getUTCDay();
+    dayNum = myDate.getUTCDate();
+    monthIdx = myDate.getUTCMonth();
+    year = String(myDate.getUTCFullYear());
+    hour24 = myDate.getUTCHours();
+    minute = String(myDate.getUTCMinutes()).padStart(2, '0');
+    second = String(myDate.getUTCSeconds()).padStart(2, '0');
+  }
 
   const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
   const period = getPeriodLabel(hour24);
@@ -143,6 +164,7 @@ export function formatMalaysiaDateTime(date = new Date(), { showSeconds = true }
     : `${hour12}:${minute} ${period}`;
 
   return {
+    dayIdx,
     dateText,
     timeText,
     hour24,
@@ -159,6 +181,11 @@ export function resolveOperatingStatus(operatingConfig = {}, date = new Date()) 
   const closeHour = Number.isFinite(Number(operatingConfig?.closeHour))
     ? Number(operatingConfig.closeHour)
     : DEFAULT_CONTENT.operating.closeHour;
+  const closedDays = Array.isArray(operatingConfig?.closedDays)
+    ? operatingConfig.closedDays
+        .map((d) => Number.parseInt(d, 10))
+        .filter((d) => Number.isInteger(d) && d >= 0 && d <= 6)
+    : DEFAULT_CONTENT.operating.closedDays;
   const hoursDisplay = String(operatingConfig?.hoursDisplay || DEFAULT_CONTENT.operating.hoursDisplay).trim();
   const customNote = String(operatingConfig?.customNote || '').trim();
 
@@ -185,8 +212,22 @@ export function resolveOperatingStatus(operatingConfig = {}, date = new Date()) 
   }
 
   const dt = formatMalaysiaDateTime(date);
+  if (closedDays.includes(dt.dayIdx)) {
+    return {
+      isOpen: false,
+      mode: 'auto',
+      label: dt.dayIdx === 5 ? 'Cuti Hari Jumaat' : 'Tutup Hari Ini',
+      shortLabel: 'CUTI',
+      note: customNote,
+      detail: customNote || `Cuti mingguan · Waktu operasi: ${hoursDisplay} · WhatsApp tetap dibalas`,
+    };
+  }
+
   const totalMinutes = dt.hour24 * 60 + dt.minute;
   const isOpen = totalMinutes >= openHour * 60 && totalMinutes < closeHour * 60;
+  const closeHour12 = closeHour % 12 === 0 ? 12 : closeHour % 12;
+  const closePeriod = getPeriodLabel(closeHour % 24);
+  const closeLabel = `${closeHour12}.00 ${closePeriod}`;
 
   return {
     isOpen,
@@ -197,7 +238,7 @@ export function resolveOperatingStatus(operatingConfig = {}, date = new Date()) 
     detail:
       customNote ||
       (isOpen
-        ? `Beroperasi hingga ${hoursDisplay.split('–').slice(-1)[0].trim()} · Sedia terima tempahan WhatsApp`
+        ? `Beroperasi hingga ${closeLabel} · Sedia terima tempahan WhatsApp`
         : `Waktu operasi: ${hoursDisplay} · Mesej WhatsApp dibalas secepat mungkin`),
   };
 }
@@ -259,6 +300,15 @@ export function mergeCmsContent(baseContent, overrideContent) {
       ...DEFAULT_CONTENT.operating,
       ...(base.operating || {}),
       ...(over.operating || {}),
+      closedDays: Array.isArray(over.operating?.closedDays)
+        ? over.operating.closedDays
+            .map((d) => Number.parseInt(d, 10))
+            .filter((d) => Number.isInteger(d) && d >= 0 && d <= 6)
+        : Array.isArray(base.operating?.closedDays)
+          ? base.operating.closedDays
+              .map((d) => Number.parseInt(d, 10))
+              .filter((d) => Number.isInteger(d) && d >= 0 && d <= 6)
+          : DEFAULT_CONTENT.operating.closedDays,
     },
     hero: {
       ...DEFAULT_CONTENT.hero,

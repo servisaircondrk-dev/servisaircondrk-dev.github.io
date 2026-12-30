@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Montserrat:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/admin.css?v=14" />
+  <link rel="stylesheet" href="./css/admin.css?v=15" />
 </head>
 <body>
   <!-- PIN Lock Screen -->
@@ -166,7 +166,11 @@
             </label>
             <label class="field">
               <span>Teks Waktu Operasi</span>
-              <input type="text" id="hoursDisplay" placeholder="9.00 pagi – 6.00 petang" />
+              <input type="text" id="hoursDisplay" placeholder="9.00 pagi – 7.00 petang (Sabtu – Khamis · Jumaat Cuti)" />
+            </label>
+            <label class="toggle-row field-full">
+              <input type="checkbox" id="fridayOff" checked />
+              <span>Cuti mingguan setiap hari Jumaat</span>
             </label>
             <label class="field">
               <span>Jam Buka (0–23)</span>
@@ -272,6 +276,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./js/admin.js?v=14"></script>
+  <script type="module" src="./js/admin.js?v=15"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@ import {
   isSafeImageUrl,
   mergeCmsContent,
   normalizeGithubRepo,
-} from './cms.js?v=14';
+} from './cms.js?v=15';
 
 const SESSION_KEY = 'rk_admin_unlocked_v1';
 const GITHUB_CFG_KEY = 'rk_admin_github_cfg_v1';
@@ -347,7 +347,10 @@ async function loadInitialContent() {
   try {
     const raw = localStorage.getItem(CMS_STORAGE_KEY);
     if (raw) {
-      state = mergeCmsContent(state, JSON.parse(raw));
+      const parsed = JSON.parse(raw);
+      if (Number(parsed?.version || 0) > Number(state.version || 0)) {
+        state = mergeCmsContent(state, parsed);
+      }
     }
   } catch {
     // Abaikan override tempatan jika rosak
@@ -377,7 +380,12 @@ function populateSettingsAndInfoFields() {
   document.getElementById('operatingMode').value = state.operating.mode || 'auto';
   document.getElementById('hoursDisplay').value = state.operating.hoursDisplay || '';
   document.getElementById('openHour').value = state.operating.openHour ?? 9;
-  document.getElementById('closeHour').value = state.operating.closeHour ?? 18;
+  document.getElementById('closeHour').value = state.operating.closeHour ?? 19;
+  const fridayOffEl = document.getElementById('fridayOff');
+  if (fridayOffEl) {
+    const closedDays = Array.isArray(state.operating.closedDays) ? state.operating.closedDays : [5];
+    fridayOffEl.checked = closedDays.includes(5);
+  }
   document.getElementById('customNote').value = state.operating.customNote || '';
 
   document.getElementById('heroLine1').value = state.hero.line1 || '';
@@ -411,7 +419,11 @@ function collectStaticFieldsIntoState() {
   state.operating.mode = document.getElementById('operatingMode').value;
   state.operating.hoursDisplay = document.getElementById('hoursDisplay').value.trim();
   state.operating.openHour = Number.parseInt(document.getElementById('openHour').value, 10) || 9;
-  state.operating.closeHour = Number.parseInt(document.getElementById('closeHour').value, 10) || 18;
+  state.operating.closeHour = Number.parseInt(document.getElementById('closeHour').value, 10) || 19;
+  const fridayOffEl = document.getElementById('fridayOff');
+  if (fridayOffEl) {
+    state.operating.closedDays = fridayOffEl.checked ? [5] : [];
+  }
   state.operating.customNote = document.getElementById('customNote').value.trim();
 
   state.hero.line1 = document.getElementById('heroLine1').value.trim();

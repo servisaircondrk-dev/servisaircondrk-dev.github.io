@@ -5,7 +5,7 @@
  * - Status waktu operasi langsung zon masa Asia/Kuala_Lumpur
  */
 
-import { BUSINESS, PRICING_ITEMS } from './data.js?v=14';
+import { BUSINESS, PRICING_ITEMS } from './data.js?v=15';
 
 function clampQuantity(rawQty) {
   const parsed = Number.parseInt(rawQty, 10);
@@ -110,16 +110,32 @@ export function buildWhatsappUrl(message) {
 export function getMalaysiaOperatingStatus(date = new Date()) {
   const formatter = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Kuala_Lumpur',
+    weekday: 'short',
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
   });
 
   const parts = formatter.formatToParts(date);
+  const weekdayPart = parts.find((p) => p.type === 'weekday');
   const hourPart = parts.find((p) => p.type === 'hour');
   const minutePart = parts.find((p) => p.type === 'minute');
+  const weekdayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  const dayIdx = weekdayMap[weekdayPart?.value || ''] ?? 0;
   const hour = Number.parseInt(hourPart ? hourPart.value : '0', 10) % 24;
   const minute = Number.parseInt(minutePart ? minutePart.value : '0', 10);
+
+  const closedDays = Array.isArray(BUSINESS.closedDays) ? BUSINESS.closedDays : [5];
+  if (closedDays.includes(dayIdx)) {
+    return {
+      isOpen: false,
+      hour,
+      minute,
+      label: dayIdx === 5 ? 'Cuti Hari Jumaat' : 'Tutup Hari Ini',
+      shortLabel: 'CUTI',
+      detail: `Cuti mingguan hari Jumaat · Waktu operasi: ${BUSINESS.hoursDisplay}`,
+    };
+  }
 
   const totalMinutes = hour * 60 + minute;
   const openMinutes = BUSINESS.openHour * 60;
@@ -133,7 +149,7 @@ export function getMalaysiaOperatingStatus(date = new Date()) {
     label: isOpen ? 'Buka Sekarang' : 'Tutup Buat Masa Ini',
     shortLabel: isOpen ? 'BUKA' : 'TUTUP',
     detail: isOpen
-      ? `Beroperasi hingga 6.00 petang · Sedia terima tempahan WhatsApp`
+      ? `Beroperasi hingga 7.00 petang · Sedia terima tempahan WhatsApp`
       : `Waktu operasi: ${BUSINESS.hoursDisplay} · Mesej WhatsApp dibalas secepat mungkin`,
   };
 }

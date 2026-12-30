@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "updatedAt": "2026-12-29",
+  "version": 7,
+  "updatedAt": "2026-12-30",
   "ownerPin": "2560",
   "remoteJsonUrl": "",
   "clock": {
@@ -11,8 +11,9 @@
   "operating": {
     "mode": "auto",
     "openHour": 9,
-    "closeHour": 18,
-    "hoursDisplay": "9.00 pagi – 6.00 petang",
+    "closeHour": 19,
+    "closedDays": [5],
+    "hoursDisplay": "9.00 pagi – 7.00 petang (Sabtu – Khamis · Jumaat Cuti)",
     "customNote": ""
   },
   "hero": {
@@ -32,8 +33,8 @@
     "cards": [
       {
         "tag": "Waktu Operasi",
-        "title": "9.00 Pagi – 6.00 Petang",
-        "text": "Sedia menerima tempahan WhatsApp setiap hari. Respon pantas untuk kes kecemasan aircond tak sejuk atau bocor."
+        "title": "9.00 Pagi – 7.00 Petang",
+        "text": "Beroperasi Sabtu hingga Khamis (Jumaat cuti). Sedia menerima tempahan WhatsApp setiap hari."
       },
       {
         "tag": "Lokasi Bengkel",

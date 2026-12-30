@@ -25,9 +25,10 @@ export const BUSINESS = {
   address: '1110 Kg Banggol, 15350 Kota Bharu, Kelantan',
   googleProfileUrl: 'https://share.google/JV3cjZysQpuZI9JuO',
   mapsUrl: 'https://share.google/JV3cjZysQpuZI9JuO',
-  hoursDisplay: '9.00 pagi – 6.00 petang',
+  hoursDisplay: '9.00 pagi – 7.00 petang (Sabtu – Khamis · Jumaat Cuti)',
   openHour: 9,
-  closeHour: 18,
+  closeHour: 19,
+  closedDays: [5],
   coverageSummary: 'Kota Bharu & sekitarnya',
   responseEstimate: '2 – 24 jam (On-site)',
 };
