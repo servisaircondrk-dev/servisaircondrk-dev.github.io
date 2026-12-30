@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-30",
   "ownerPin": "2560",
   "remoteJsonUrl": "",
@@ -47,28 +47,5 @@
       }
     ]
   },
-  "promos": [
-    {
-      "id": "promo-kereta",
-      "active": false,
-      "badge": "PROMOSI KERETA",
-      "title": "Servis Aircond Kereta & Top-Up R134a",
-      "subtitle": "Pemeriksaan tekanan, semakan kebocoran, flushing & minyak kompressor supaya kabin kembali sejuk.",
-      "priceTag": "Bermula RM50",
-      "validUntil": "Sah sepanjang bulan ini",
-      "imageUrl": "./assets/promo-kereta.svg",
-      "whatsappText": "Salam RK Aircond Service, saya nak tebus PROMOSI Servis Aircond Kereta (R134a) bermula RM50."
-    },
-    {
-      "id": "promo-rumah",
-      "active": false,
-      "badge": "PROMOSI RUMAH",
-      "title": "Pakej Chemical Wash Aircond Rumah",
-      "subtitle": "Cuci dalaman coil & blower, flush saluran paip air supaya angin lebih laju, bersih dan jimat elektrik.",
-      "priceTag": "RM90 – RM150 / unit",
-      "validUntil": "Tempahan slot terhad harian",
-      "imageUrl": "./assets/promo-rumah.svg",
-      "whatsappText": "Salam RK Aircond Service, saya nak tebus PROMOSI Chemical Wash Aircond Rumah (RM90 – RM150)."
-    }
-  ]
+  "promos": []
 }
