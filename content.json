@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "updatedAt": "2026-12-30",
   "ownerPin": "2560",
   "remoteJsonUrl": "",
@@ -11,7 +11,7 @@
   "operating": {
     "mode": "auto",
     "openHour": 9,
-    "closeHour": 18,
+    "closeHour": 19,
     "hoursDisplay": "9.00 pagi – 6.00 petang",
     "customNote": ""
   },
